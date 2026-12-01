@@ -309,7 +309,8 @@ void main() {
       );
       await settleFrames(tester, 6);
 
-      await tester.tap(find.text('Unpaid'));
+      // Scope to the chip: the invoice's status badge also reads "Unpaid".
+      await tester.tap(find.widgetWithText(GallaFilterChip, 'Unpaid'));
       await settleFrames(tester, 3);
 
       // New invoice arrives from another flow — filter holds.

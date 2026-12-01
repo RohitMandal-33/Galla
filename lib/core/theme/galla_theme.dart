@@ -153,6 +153,13 @@ class GallaColors {
       isDark ? GallaPalette.darkBlue : GallaPalette.lightBlue;
   static Color get blueSoft =>
       isDark ? GallaPalette.darkBlueSoft : GallaPalette.lightBlueSoft;
+
+  /// Text and icons placed on a solid semantic fill (moneyIn, moneyOut,
+  /// udhaar, muted). The dark palette lightens those colours so they read as
+  /// text on dark surfaces, which makes white on top of them illegible —
+  /// dark mode therefore flips to the canvas colour.
+  static Color get onSemantic =>
+      isDark ? GallaPalette.darkCanvas : Colors.white;
 }
 
 // ── Animations Scale ───────────────────────────────────────────────────────────
@@ -310,6 +317,33 @@ class GallaRadius {
   static const double button = 14;
   static const double chip = 8;
   static const double bottomSheet = 24;
+}
+
+// ── Button Styles ──────────────────────────────────────────────────────────────
+/// Named variants layered on the themed buttons. The FilledButton theme is
+/// full-width by default (screen CTAs); inside an [AlertDialog] that pushes
+/// the actions into a stacked column, so dialog actions use the compact
+/// variants below to sit side by side.
+class GallaButtonStyles {
+  static const Size _compact = Size(64, 44);
+
+  /// Primary action in a dialog's action row.
+  static ButtonStyle get dialog =>
+      FilledButton.styleFrom(minimumSize: _compact);
+
+  /// Destructive dialog action: delete, remove, sign out, cancel invoice.
+  static ButtonStyle get dialogDestructive => FilledButton.styleFrom(
+    minimumSize: _compact,
+    backgroundColor: GallaColors.moneyOut,
+    foregroundColor: GallaColors.onSemantic,
+  );
+
+  /// Full-width filled button on a semantic colour (e.g. Save in the entry
+  /// sheet, which follows the money direction).
+  static ButtonStyle semantic(Color color) => FilledButton.styleFrom(
+    backgroundColor: color,
+    foregroundColor: GallaColors.onSemantic,
+  );
 }
 
 // ── Theme Builders ─────────────────────────────────────────────────────────────

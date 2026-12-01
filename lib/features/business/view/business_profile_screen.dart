@@ -91,10 +91,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
           obscureText: true,
           keyboardType: TextInputType.number,
           maxLength: 6,
-          decoration: const InputDecoration(
-            labelText: '4–6 digit PIN',
-            border: OutlineInputBorder(),
-          ),
+          decoration: const InputDecoration(labelText: '4–6 digit PIN'),
         ),
         actions: [
           TextButton(
@@ -102,6 +99,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: GallaButtonStyles.dialog,
             onPressed: () {
               final pin = ctrl.text.trim();
               if (pin.length < 4) return;
@@ -164,9 +162,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
             child: const Text('Keep PIN'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: GallaColors.moneyOut,
-            ),
+            style: GallaButtonStyles.dialogDestructive,
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Remove'),
           ),
@@ -219,9 +215,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: GallaColors.moneyOut,
-            ),
+            style: GallaButtonStyles.dialogDestructive,
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Sign out'),
           ),
@@ -260,7 +254,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: GallaColors.brandSoft,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(GallaRadius.sm),
               ),
               child: Icon(
                 Icons.switch_account_outlined,
@@ -293,7 +287,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: GallaColors.brand),
+            style: GallaButtonStyles.dialog,
             child: const Text('Proceed'),
           ),
         ],

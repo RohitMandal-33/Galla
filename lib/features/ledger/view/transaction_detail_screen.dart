@@ -63,9 +63,7 @@ class _TransactionDetailScreenState
             child: const Text('Keep'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: GallaColors.moneyOut,
-            ),
+            style: GallaButtonStyles.dialogDestructive,
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(s.removeEntry),
           ),

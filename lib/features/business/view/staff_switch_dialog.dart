@@ -100,21 +100,21 @@ class _StaffSwitchDialogState extends ConsumerState<StaffSwitchDialog> {
                 children: [
                   RadioListTile<String>(
                     value: 'owner',
-                    title: Text(
-                      s.ownerRole,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(s.ownerRole, style: GallaType.tileTitle),
+                    subtitle: Text(
+                      'Full access to reports & settings',
+                      style: GallaType.caption,
                     ),
-                    subtitle: const Text('Full access to reports & settings'),
                   ),
                   const Divider(),
                   ...staffList.map((m) {
                     return RadioListTile<String>(
                       value: m.id,
-                      title: Text(
-                        m.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      title: Text(m.name, style: GallaType.tileTitle),
+                      subtitle: Text(
+                        'Role: ${m.role.name.toUpperCase()}',
+                        style: GallaType.caption,
                       ),
-                      subtitle: Text('Role: ${m.role.name.toUpperCase()}'),
                     );
                   }),
                 ],
@@ -127,11 +127,6 @@ class _StaffSwitchDialogState extends ConsumerState<StaffSwitchDialog> {
               obscureText: true,
               decoration: InputDecoration(
                 labelText: 'PIN (if configured)',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
                 errorText: _error,
               ),
             ),
@@ -143,15 +138,9 @@ class _StaffSwitchDialogState extends ConsumerState<StaffSwitchDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
+        FilledButton(
           onPressed: _applySwitch,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: GallaColors.brand,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+          style: GallaButtonStyles.dialog,
           child: const Text('Switch Mode'),
         ),
       ],

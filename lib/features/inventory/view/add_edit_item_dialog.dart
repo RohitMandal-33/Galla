@@ -157,9 +157,7 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: GallaColors.moneyOut,
-            ),
+            style: GallaButtonStyles.dialogDestructive,
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
           ),
@@ -191,11 +189,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
               decoration: InputDecoration(
                 labelText: 'Item Name *',
                 hintText: 'e.g. Basmati Rice (25kg)',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -203,11 +196,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
               initialValue: _selectedUnit,
               decoration: InputDecoration(
                 labelText: 'Unit *',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
               items: [
                 ..._defaultUnits.map(
@@ -235,11 +223,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
                 decoration: InputDecoration(
                   labelText: 'Custom Unit Name *',
                   hintText: 'e.g. bundle, roll, sack, tin',
-                  filled: true,
-                  fillColor: GallaColors.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
               ),
             ],
@@ -254,11 +237,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
                     ),
                     decoration: InputDecoration(
                       labelText: s.stockQuantity,
-                      filled: true,
-                      fillColor: GallaColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
                     ),
                   ),
                 ),
@@ -271,11 +249,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
                     ),
                     decoration: InputDecoration(
                       labelText: 'Alert Level',
-                      filled: true,
-                      fillColor: GallaColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
                     ),
                   ),
                 ),
@@ -290,11 +263,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: '${s.costPrice} (${settings.currency})',
-                      filled: true,
-                      fillColor: GallaColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
                     ),
                   ),
                 ),
@@ -305,11 +273,6 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: '${s.salePrice} (${settings.currency})',
-                      filled: true,
-                      fillColor: GallaColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
                     ),
                   ),
                 ),
@@ -329,15 +292,9 @@ class _AddEditItemDialogState extends ConsumerState<AddEditItemDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
+        FilledButton(
           onPressed: _submit,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: GallaColors.brand,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+          style: GallaButtonStyles.dialog,
           child: Text(s.save),
         ),
       ],

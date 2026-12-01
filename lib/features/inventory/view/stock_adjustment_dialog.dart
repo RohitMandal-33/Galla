@@ -73,11 +73,6 @@ class _StockAdjustmentDialogState extends ConsumerState<StockAdjustmentDialog> {
               ),
               decoration: InputDecoration(
                 labelText: 'New Counted Quantity (${widget.item.unit})',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -92,7 +87,7 @@ class _StockAdjustmentDialogState extends ConsumerState<StockAdjustmentDialog> {
                   color: delta > 0
                       ? GallaColors.moneyInSoft
                       : GallaColors.moneyOutSoft,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(GallaRadius.chip),
                 ),
                 child: Text(
                   delta > 0
@@ -110,11 +105,6 @@ class _StockAdjustmentDialogState extends ConsumerState<StockAdjustmentDialog> {
               controller: _reasonController,
               decoration: InputDecoration(
                 labelText: 'Reason for Adjustment',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
             ),
           ],
@@ -125,7 +115,7 @@ class _StockAdjustmentDialogState extends ConsumerState<StockAdjustmentDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
+        FilledButton(
           onPressed: () async {
             final qty = double.tryParse(_qtyController.text.trim());
             if (qty == null) return;
@@ -147,13 +137,7 @@ class _StockAdjustmentDialogState extends ConsumerState<StockAdjustmentDialog> {
                 );
             if (context.mounted) Navigator.pop(context);
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: GallaColors.brand,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+          style: GallaButtonStyles.dialog,
           child: Text(s.save),
         ),
       ],

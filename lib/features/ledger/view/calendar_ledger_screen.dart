@@ -173,7 +173,7 @@ class _CalendarLedgerScreenState extends ConsumerState<CalendarLedgerScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: GallaColors.surface,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(GallaRadius.card),
                 border: Border.all(color: GallaColors.line),
               ),
               child: Column(
@@ -235,7 +235,7 @@ class _CalendarLedgerScreenState extends ConsumerState<CalendarLedgerScreen> {
                         padding: const EdgeInsets.all(40),
                         child: Text(
                           'No transactions on this day.',
-                          style: TextStyle(color: GallaColors.muted),
+                          style: GallaType.body.copyWith(color: GallaColors.muted),
                         ),
                       ),
                     ),

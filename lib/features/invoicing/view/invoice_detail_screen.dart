@@ -75,9 +75,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             child: const Text('Keep'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: GallaColors.moneyOut,
-            ),
+            style: GallaButtonStyles.dialogDestructive,
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(s.cancelInvoiceAction),
           ),
@@ -120,6 +118,9 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     final inv = _data!.invoice;
     final items = _data!.items;
     final isPaid = inv.status == InvoiceStatus.paid;
+    final isCancelled = inv.status == InvoiceStatus.cancelled;
+    // A cancelled invoice is void: nothing is due and no payment can be taken.
+    final isOpen = !isPaid && !isCancelled;
 
     return Scaffold(
       appBar: AppBar(
@@ -134,8 +135,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               currency: currency,
             ),
           ),
-          if (inv.status != InvoiceStatus.paid &&
-              inv.status != InvoiceStatus.cancelled)
+          if (isOpen)
             IconButton(
               icon: const Icon(Icons.block_rounded, size: 20),
               tooltip: s.cancelInvoiceAction,
@@ -143,7 +143,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             )
           else
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              icon: Icon(Icons.delete_outline, color: GallaColors.moneyOut),
               tooltip: 'Delete',
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
@@ -162,12 +162,10 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                         onPressed: () => Navigator.pop(ctx, false),
                         child: const Text('Cancel'),
                       ),
-                      TextButton(
+                      FilledButton(
+                        style: GallaButtonStyles.dialogDestructive,
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text(
-                          'Delete',
-                          style: TextStyle(color: Colors.red),
-                        ),
+                        child: const Text('Delete'),
                       ),
                     ],
                   ),
@@ -193,12 +191,8 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         children: [
           // Header Card
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: GallaColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: GallaColors.line),
-            ),
+            padding: const EdgeInsets.all(GallaSpacing.base),
+            decoration: _cardDecoration,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -211,7 +205,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                         color: GallaColors.brand,
                       ),
                     ),
-                    _statusBadge(inv.status, s),
+                    GallaInvoiceStatusBadge(status: inv.status, s: s),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -238,11 +232,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           const SizedBox(height: 8),
 
           Container(
-            decoration: BoxDecoration(
-              color: GallaColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: GallaColors.line),
-            ),
+            decoration: _cardDecoration,
             child: Column(
               children: [
                 ...items.asMap().entries.map((e) {
@@ -295,12 +285,8 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
 
           // Financial Breakdown
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: GallaColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: GallaColors.line),
-            ),
+            padding: const EdgeInsets.all(GallaSpacing.base),
+            decoration: _cardDecoration,
             child: Column(
               children: [
                 _row(
@@ -323,7 +309,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                   Money(inv.paidAmountMinor, currency: currency).format(),
                   color: GallaColors.moneyIn,
                 ),
-                if (!isPaid)
+                if (isOpen)
                   _row(
                     s.due,
                     Money(inv.dueAmountMinor, currency: currency).format(),
@@ -337,12 +323,8 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           if (inv.notes != null && inv.notes!.isNotEmpty) ...[
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: GallaColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: GallaColors.line),
-              ),
+              padding: const EdgeInsets.all(GallaSpacing.base),
+              decoration: _cardDecoration,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -380,30 +362,24 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 ),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(s.sharePdf),
+                // Match the filled button's themed height beside it.
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+                  minimumSize: const Size.fromHeight(52),
+                  padding: _barButtonPadding,
                 ),
               ),
             ),
-            if (!isPaid) ...[
-              const SizedBox(width: 12),
+            if (isOpen) ...[
+              const SizedBox(width: GallaSpacing.md),
               Expanded(
-                child: ElevatedButton.icon(
+                child: FilledButton.icon(
                   onPressed: () =>
                       _recordPaymentDialog(context, inv, currency, s),
                   icon: const Icon(Icons.payments_outlined),
                   label: Text(s.recordPayment),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: GallaColors.moneyIn,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                  // Two buttons share the bar; default icon-button padding
+                  // would wrap the label onto two lines.
+                  style: FilledButton.styleFrom(padding: _barButtonPadding),
                 ),
               ),
             ],
@@ -413,58 +389,29 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     );
   }
 
+  static const _barButtonPadding = EdgeInsets.symmetric(
+    horizontal: GallaSpacing.md,
+  );
+
+  BoxDecoration get _cardDecoration => BoxDecoration(
+    color: GallaColors.surface,
+    borderRadius: BorderRadius.circular(GallaRadius.card),
+    border: Border.all(color: GallaColors.line),
+  );
+
   Widget _row(String label, String value, {bool isBold = false, Color? color}) {
+    final style = isBold
+        ? GallaType.subtitle
+        : GallaType.body.copyWith(fontSize: 14);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: GallaSpacing.xs),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GallaType.body.copyWith(fontSize: 14)),
-          Text(
-            value,
-            style: GallaType.body.copyWith(
-              fontSize: 14,
-              color: color ?? GallaColors.ink,
-            ),
-          ),
+          Text(label, style: style),
+          Text(value, style: style.copyWith(color: color ?? GallaColors.ink)),
         ],
       ),
-    );
-  }
-
-  Widget _statusBadge(InvoiceStatus status, S s) {
-    Color bg;
-    Color fg;
-    String label;
-    switch (status) {
-      case InvoiceStatus.paid:
-        bg = GallaColors.moneyInSoft;
-        fg = GallaColors.moneyIn;
-        label = s.paid;
-        break;
-      case InvoiceStatus.partiallyPaid:
-        bg = GallaColors.brandSoft;
-        fg = GallaColors.brand;
-        label = s.partiallyPaid;
-        break;
-      case InvoiceStatus.cancelled:
-        bg = Colors.grey.shade200;
-        fg = Colors.grey.shade700;
-        label = 'Cancelled';
-        break;
-      default:
-        bg = GallaColors.moneyOutSoft;
-        fg = GallaColors.moneyOut;
-        label = s.unpaid;
-        break;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(label, style: GallaType.chipLabel.copyWith(color: fg)),
     );
   }
 }
@@ -582,9 +529,6 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               decoration: InputDecoration(
                 labelText: '${widget.s.amount} (${widget.currency})',
                 errorText: _error,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
               ),
             ),
             const SizedBox(height: GallaSpacing.md),
@@ -595,29 +539,22 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               decoration: InputDecoration(
                 labelText: widget.s.noteHint,
                 hintText: 'Cash / Bank Transfer / Digital Pay',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
               ),
             ),
             const SizedBox(height: GallaSpacing.base),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: GallaColors.moneyIn,
-                ),
-                onPressed: _saving ? null : () => _submit(),
-                icon: _saving
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(color: Colors.white),
-                      )
-                    : const Icon(Icons.payments_outlined, size: 18),
-                label: Text(widget.s.save),
-              ),
+            FilledButton.icon(
+              style: GallaButtonStyles.semantic(GallaColors.moneyIn),
+              onPressed: _saving ? null : () => _submit(),
+              icon: _saving
+                  ? SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        color: GallaColors.onSemantic,
+                      ),
+                    )
+                  : const Icon(Icons.payments_outlined, size: 18),
+              label: Text(widget.s.save),
             ),
           ],
         ),

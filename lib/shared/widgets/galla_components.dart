@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/l10n/strings.dart';
 import '../../core/money/money.dart';
 import '../../core/theme/galla_theme.dart';
 import '../../domain/models.dart';
@@ -88,7 +89,7 @@ class GallaBalanceCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF102D22),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(GallaRadius.card),
         border: Border.all(
           color: const Color(0xFF234D3A),
           width: 1,
@@ -782,10 +783,68 @@ class GallaFilterChip extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GallaType.chipLabel.copyWith(
-            color: selected ? Colors.white : GallaColors.ink,
+            color: !selected
+                ? GallaColors.ink
+                // Brand stays dark in both themes; semantic accents are
+                // lightened in dark mode and need the flipped foreground.
+                : (selectedColor == null
+                      ? Colors.white
+                      : GallaColors.onSemantic),
           ),
         ),
       ),
+    );
+  }
+}
+
+// ── GallaInvoiceStatusBadge ─────────────────────────────────────────────────────
+/// Status pill for an invoice. The single source of truth for status labels
+/// and colours so the invoice list and invoice detail always agree.
+
+class GallaInvoiceStatusBadge extends StatelessWidget {
+  const GallaInvoiceStatusBadge({
+    super.key,
+    required this.status,
+    required this.s,
+  });
+
+  final InvoiceStatus status;
+  final S s;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, fg, bg) = switch (status) {
+      InvoiceStatus.paid => (
+        s.paid,
+        GallaColors.moneyIn,
+        GallaColors.moneyInSoft,
+      ),
+      InvoiceStatus.partiallyPaid => (
+        s.partiallyPaid,
+        GallaColors.udhaar,
+        GallaColors.udhaarSoft,
+      ),
+      InvoiceStatus.cancelled => (
+        s.cancelled,
+        GallaColors.muted,
+        GallaColors.surfaceAlt,
+      ),
+      InvoiceStatus.unpaid => (
+        s.unpaid,
+        GallaColors.moneyOut,
+        GallaColors.moneyOutSoft,
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: GallaSpacing.sm,
+        vertical: GallaSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(GallaRadius.chip),
+      ),
+      child: Text(label, style: GallaType.chipLabel.copyWith(color: fg)),
     );
   }
 }
@@ -1096,12 +1155,13 @@ class GallaHomeSkeletonLoader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: GallaSpacing.base),
       child: Column(
         children: [
-          // Balance card skeleton
+          // Balance card skeleton — same radius as GallaBalanceCard so the
+          // shape doesn't jump when data arrives.
           Container(
             height: 170,
             decoration: BoxDecoration(
               color: GallaColors.brand.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(GallaRadius.xl),
+              borderRadius: BorderRadius.circular(GallaRadius.card),
             ),
           ),
           const SizedBox(height: GallaSpacing.base),

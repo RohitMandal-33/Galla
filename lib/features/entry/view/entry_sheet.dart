@@ -300,10 +300,7 @@ class QuickAddSheet extends ConsumerWidget {
                   ),
                   label: Text(
                     'Repeat $title ($amt)',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: GallaType.labelSm.copyWith(color: GallaColors.ink),
                   ),
                   onPressed: () {
                     final nav = Navigator.of(context);
@@ -1112,17 +1109,18 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
                       }
                     }
                   : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: activeColor,
-                minimumSize: const Size.fromHeight(52),
-              ),
+              style: GallaButtonStyles.semantic(activeColor),
               child: state.saving
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 22,
                       width: 22,
-                      child: CircularProgressIndicator(color: Colors.white),
+                      child: CircularProgressIndicator(
+                        color: GallaColors.onSemantic,
+                      ),
                     )
-                  : Text(s.save, style: GallaType.cardTitle),
+                  // No colour on the label — it must inherit the button's
+                  // foreground, or it renders dark-on-green.
+                  : Text(s.save),
             ),
           ],
         ),

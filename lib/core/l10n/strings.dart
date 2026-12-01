@@ -45,6 +45,7 @@ class S {
   String get unpaid => isNe ? 'बाँकी' : 'Unpaid';
   String get paid => isNe ? 'चुक्ता' : 'Paid';
   String get partiallyPaid => isNe ? 'आंशिक चुक्ता' : 'Partially Paid';
+  String get cancelled => isNe ? 'रद्द' : 'Cancelled';
   String get recordInvoicePayment =>
       isNe ? 'बिलको भुक्तानी लिनुहोस्' : 'Record Payment';
   String get due => isNe ? 'तिर्न बाँकी' : 'Due';

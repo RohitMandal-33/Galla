@@ -6,6 +6,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/galla_theme.dart';
 import '../../../data/galla_repository.dart';
 import '../../../domain/models.dart';
+import '../../../shared/widgets/galla_components.dart';
 
 class BranchesScreen extends ConsumerStatefulWidget {
   const BranchesScreen({super.key});
@@ -45,11 +46,6 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
               decoration: InputDecoration(
                 labelText: '${s.branchName} *',
                 hintText: 'e.g. Branch 2 / Thamel Store',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -57,11 +53,6 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
               controller: _addressController,
               decoration: InputDecoration(
                 labelText: 'Location / Address',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -69,11 +60,6 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
               controller: _phoneController,
               decoration: InputDecoration(
                 labelText: 'Contact Phone',
-                filled: true,
-                fillColor: GallaColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
             ),
           ],
@@ -83,7 +69,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () async {
               final name = _nameController.text.trim();
               if (name.isEmpty) return;
@@ -100,18 +86,38 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
                   );
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: GallaColors.brand,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+            style: GallaButtonStyles.dialog,
             child: Text(s.save),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDelete(Branch b, String? activeBranchId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete branch?'),
+        content: Text('"${b.name}" will be removed from your branch list.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: GallaButtonStyles.dialogDestructive,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(repositoryProvider).deleteBranch(b.id);
+    if (activeBranchId == b.id) {
+      ref.read(selectedBranchIdProvider.notifier).state = null;
+    }
   }
 
   @override
@@ -127,7 +133,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
         title: Text(s.branches),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_circle_outline_rounded),
             tooltip: s.addBranch,
             onPressed: () => _showAddBranchDialog(context, s),
           ),
@@ -138,14 +144,14 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
         error: (e, _) => Center(child: Text('$e')),
         data: (branches) {
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(GallaSpacing.base),
             children: [
               // Info Card
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(GallaSpacing.base),
                 decoration: BoxDecoration(
                   color: GallaColors.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(GallaRadius.card),
                   border: Border.all(color: GallaColors.line),
                 ),
                 child: Row(
@@ -171,12 +177,8 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
 
               // "All Branches" Option
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(GallaRadius.card),
                   side: BorderSide(
                     color: activeBranchId == null
                         ? GallaColors.brand
@@ -189,11 +191,11 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
                   Icons.apps_rounded,
                   color: GallaColors.brand,
                 ),
-                title: Text(
-                  s.allBranches,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                title: Text(s.allBranches, style: GallaType.tileTitle),
+                subtitle: Text(
+                  'Combined view across all locations',
+                  style: GallaType.caption,
                 ),
-                subtitle: const Text('Combined view across all locations'),
                 trailing: activeBranchId == null
                     ? Icon(Icons.check_circle, color: GallaColors.brand)
                     : null,
@@ -215,46 +217,21 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
               const SizedBox(height: 8),
 
               if (branches.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: GallaColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: GallaColors.line),
-                  ),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        Text(
-                          'No additional branches added yet.',
-                          style: TextStyle(color: GallaColors.muted),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton.icon(
-                          onPressed: () => _showAddBranchDialog(context, s),
-                          icon: const Icon(Icons.add),
-                          label: Text(s.addBranch),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: GallaColors.brand,
-                            foregroundColor: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                GallaEmptyState(
+                  icon: Icons.storefront_outlined,
+                  headline: 'No branches yet',
+                  body: 'No additional branches added yet.',
+                  actionLabel: s.addBranch,
+                  onAction: () => _showAddBranchDialog(context, s),
                 ),
 
               ...branches.map((b) {
                 final isSelected = activeBranchId == b.id;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: GallaSpacing.sm),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(GallaRadius.card),
                       side: BorderSide(
                         color: isSelected
                             ? GallaColors.brand
@@ -267,11 +244,10 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
                       Icons.storefront_outlined,
                       color: GallaColors.brand,
                     ),
-                    title: Text(
-                      b.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: b.address != null ? Text(b.address!) : null,
+                    title: Text(b.name, style: GallaType.tileTitle),
+                    subtitle: b.address != null
+                        ? Text(b.address!, style: GallaType.caption)
+                        : null,
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -281,22 +257,12 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
                             color: GallaColors.brand,
                           ),
                         IconButton(
-                          icon: const Icon(
+                          tooltip: 'Delete',
+                          icon: Icon(
                             Icons.delete_outline,
-                            size: 20,
-                            color: Colors.red,
+                            color: GallaColors.moneyOut,
                           ),
-                          onPressed: () async {
-                            await ref
-                                .read(repositoryProvider)
-                                .deleteBranch(b.id);
-                            if (activeBranchId == b.id) {
-                              ref
-                                      .read(selectedBranchIdProvider.notifier)
-                                      .state =
-                                  null;
-                            }
-                          },
+                          onPressed: () => _confirmDelete(b, activeBranchId),
                         ),
                       ],
                     ),

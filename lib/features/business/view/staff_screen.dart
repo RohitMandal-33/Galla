@@ -6,6 +6,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/galla_theme.dart';
 import '../../../data/galla_repository.dart';
 import '../../../domain/models.dart';
+import '../../../shared/widgets/galla_components.dart';
 import 'staff_switch_dialog.dart';
 
 class StaffScreen extends ConsumerStatefulWidget {
@@ -50,11 +51,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   decoration: InputDecoration(
                     labelText: 'Staff Name *',
                     hintText: 'e.g. Ramesh Giri',
-                    filled: true,
-                    fillColor: GallaColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -62,11 +58,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   controller: _phoneController,
                   decoration: InputDecoration(
                     labelText: 'Phone Number',
-                    filled: true,
-                    fillColor: GallaColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -74,11 +65,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   initialValue: _selectedRole,
                   decoration: InputDecoration(
                     labelText: s.staffRole,
-                    filled: true,
-                    fillColor: GallaColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                   items: [
                     DropdownMenuItem(
@@ -105,11 +91,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText: 'Login PIN (4 digits, optional)',
-                    filled: true,
-                    fillColor: GallaColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
               ],
@@ -120,7 +101,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Cancel'),
             ),
-            ElevatedButton(
+            FilledButton(
               onPressed: () async {
                 final name = _nameController.text.trim();
                 if (name.isEmpty) return;
@@ -138,19 +119,49 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                     );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: GallaColors.brand,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+              style: GallaButtonStyles.dialog,
               child: Text(s.save),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDelete(StaffMember m, AppSettings settings) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove staff member?'),
+        content: Text(
+          '${m.name} will no longer be able to sign in on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: GallaButtonStyles.dialogDestructive,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final repo = ref.read(repositoryProvider);
+    await repo.deleteStaffMember(m.id);
+    if (settings.activeStaffId == m.id) {
+      final current = await repo.loadSettings();
+      await repo.saveSettings(
+        current.copyWith(
+          activeStaffId: null,
+          activeStaffName: null,
+          activeStaffRole: StaffRole.owner,
+        ),
+      );
+    }
   }
 
   @override
@@ -176,14 +187,14 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
         error: (e, _) => Center(child: Text('$e')),
         data: (staffList) {
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(GallaSpacing.base),
             children: [
               // Current Session Card
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(GallaSpacing.base),
                 decoration: BoxDecoration(
                   color: GallaColors.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(GallaRadius.card),
                   border: Border.all(color: GallaColors.line),
                 ),
                 child: Row(
@@ -227,11 +238,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                           builder: (_) => const StaffSwitchDialog(),
                         );
                       },
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
                       child: const Text('Switch'),
                     ),
                   ],
@@ -246,46 +252,21 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               const SizedBox(height: 8),
 
               if (staffList.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: GallaColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: GallaColors.line),
-                  ),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        Text(
-                          'Add staff members so they can record sales on this till without seeing your full reports.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: GallaColors.muted),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton.icon(
-                          onPressed: () => _showAddStaffDialog(context, s),
-                          icon: const Icon(Icons.add),
-                          label: Text(s.addStaff),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: GallaColors.brand,
-                            foregroundColor: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                GallaEmptyState(
+                  icon: Icons.badge_outlined,
+                  headline: 'No staff yet',
+                  body:
+                      'Add staff members so they can record sales on this till without seeing your full reports.',
+                  actionLabel: s.addStaff,
+                  onAction: () => _showAddStaffDialog(context, s),
                 ),
 
               ...staffList.map((m) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: GallaSpacing.sm),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(GallaRadius.card),
                       side: BorderSide(color: GallaColors.line),
                     ),
                     tileColor: GallaColors.surface,
@@ -293,37 +274,23 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                       backgroundColor: GallaColors.brandSoft,
                       child: Text(
                         m.name.isNotEmpty ? m.name[0].toUpperCase() : 'S',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                        style: GallaType.subtitle.copyWith(
                           color: GallaColors.brand,
                         ),
                       ),
                     ),
-                    title: Text(
-                      m.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                    title: Text(m.name, style: GallaType.tileTitle),
                     subtitle: Text(
                       'Role: ${m.role.name.toUpperCase()} ${m.phone != null ? "· ${m.phone}" : ""}',
+                      style: GallaType.caption,
                     ),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.red),
-                      onPressed: () async {
-                        await ref
-                            .read(repositoryProvider)
-                            .deleteStaffMember(m.id);
-                        if (settings.activeStaffId == m.id) {
-                          final repo = ref.read(repositoryProvider);
-                          final current = await repo.loadSettings();
-                          await repo.saveSettings(
-                            current.copyWith(
-                              activeStaffId: null,
-                              activeStaffName: null,
-                              activeStaffRole: StaffRole.owner,
-                            ),
-                          );
-                        }
-                      },
+                      tooltip: 'Remove',
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: GallaColors.moneyOut,
+                      ),
+                      onPressed: () => _confirmDelete(m, settings),
                     ),
                   ),
                 );

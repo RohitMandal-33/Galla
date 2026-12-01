@@ -209,12 +209,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                     decoration: InputDecoration(
                       labelText: '${s.parties} / Customer',
                       hintText: 'e.g. Ramesh Traders',
-                      filled: true,
-                      fillColor: GallaColors.surface,
                       prefixIcon: const Icon(Icons.person_outline),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
                     ),
                   );
                 },
@@ -236,14 +231,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                     if (picked != null) setState(() => _issueDate = picked);
                   },
                   child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'Issue Date',
-                      filled: true,
-                      fillColor: GallaColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
+                    decoration: const InputDecoration(labelText: 'Issue Date'),
                     child: Text(
                       DateFormat.yMMMd().format(_issueDate),
                       style: GallaType.body.copyWith(fontSize: 14),
@@ -265,14 +253,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                     if (picked != null) setState(() => _dueDate = picked);
                   },
                   child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: s.dueDate,
-                      filled: true,
-                      fillColor: GallaColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
+                    decoration: InputDecoration(labelText: s.dueDate),
                     child: Text(
                       _dueDate != null
                           ? DateFormat.yMMMd().format(_dueDate!)
@@ -298,7 +279,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
               Text(s.lineItems, style: GallaType.cardTitle),
               if (inventory.isNotEmpty)
                 TextButton.icon(
-                  onPressed: () => _pickFromInventory(inventory),
+                  onPressed: () => _pickFromInventory(inventory, currency),
                   icon: const Icon(Icons.inventory_2_outlined, size: 18),
                   label: const Text('Add from Stock'),
                 ),
@@ -328,10 +309,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
             icon: const Icon(Icons.add),
             label: Text(s.addItem),
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              padding: const EdgeInsets.symmetric(vertical: GallaSpacing.md),
             ),
           ),
           const SizedBox(height: 24),
@@ -348,11 +326,6 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                     labelText: s.taxRate,
                     hintText: '0',
                     suffixText: '%',
-                    filled: true,
-                    fillColor: GallaColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
                   ),
                   controller: _taxController,
                   onChanged: (v) {
@@ -378,21 +351,16 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
             decoration: InputDecoration(
               labelText: s.noteHint,
               hintText: 'Payment terms, bank details, or thank you note',
-              filled: true,
-              fillColor: GallaColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
             ),
           ),
           const SizedBox(height: 24),
 
           // Total Calculation Card
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(GallaSpacing.base),
             decoration: BoxDecoration(
               color: GallaColors.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(GallaRadius.card),
               border: Border.all(color: GallaColors.line),
             ),
             child: Column(
@@ -419,26 +387,17 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Submit Button
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: _saving ? null : _saveInvoice,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: GallaColors.brand,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: _saving
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : Text(
-                      '${s.save} & Generate Invoice',
-                      style: GallaType.cardTitle,
-                    ),
-            ),
+          // Submit Button — themed full-width primary. The label must not
+          // carry its own colour, or it overrides the button's foreground.
+          FilledButton(
+            onPressed: _saving ? null : _saveInvoice,
+            child: _saving
+                ? const SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(color: Colors.white),
+                  )
+                : Text('${s.save} & Generate Invoice'),
           ),
         ],
       ),
@@ -450,11 +409,11 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
     // text fields onto the wrong draft.
     return Container(
       key: ValueKey(item),
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: GallaSpacing.md),
+      padding: const EdgeInsets.all(GallaSpacing.md),
       decoration: BoxDecoration(
         color: GallaColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(GallaRadius.card),
         border: Border.all(color: GallaColors.line),
       ),
       child: Column(
@@ -467,9 +426,6 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                   decoration: InputDecoration(
                     labelText: 'Item / Description #${idx + 1}',
                     isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                   ),
                   onChanged: (v) => item.description = v,
                 ),
@@ -477,7 +433,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
               if (_items.length > 1)
                 IconButton(
                   tooltip: 'Remove item',
-                  icon: const Icon(Icons.close, color: Colors.red),
+                  icon: Icon(Icons.close, color: GallaColors.moneyOut),
                   onPressed: () {
                     setState(() => _items.removeAt(idx));
                   },
@@ -496,12 +452,9 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Qty',
                     isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                   ),
                   onChanged: (v) {
                     setState(() {
@@ -526,9 +479,6 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                   decoration: InputDecoration(
                     labelText: 'Unit Price ($currency)',
                     isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                   ),
                   onChanged: (v) {
                     setState(() {
@@ -567,52 +517,40 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
     double fontSize = 14,
     Color? color,
   }) {
+    // Same row styling as the invoice detail breakdown.
+    final style = (isBold ? GallaType.subtitle : GallaType.body).copyWith(
+      fontSize: fontSize,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: GallaSpacing.xs),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
-              color: color ?? GallaColors.ink,
-            ),
-          ),
+          Text(label, style: style),
+          Text(value, style: style.copyWith(color: color ?? GallaColors.ink)),
         ],
       ),
     );
   }
 
-  void _pickFromInventory(List<InventoryItem> inventory) {
+  void _pickFromInventory(List<InventoryItem> inventory, String currency) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) {
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(GallaSpacing.base),
           itemCount: inventory.length,
           itemBuilder: (context, idx) {
             final item = inventory[idx];
             return ListTile(
-              title: Text(
-                item.name,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              title: Text(item.name, style: GallaType.tileTitle),
+              subtitle: Text(
+                'Stock: ${item.currentQuantity} ${item.unit}',
+                style: GallaType.caption,
               ),
-              subtitle: Text('Stock: ${item.currentQuantity} ${item.unit}'),
               trailing: Text(
-                'Price: ${item.salePriceMinor ~/ 100}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                Money(item.salePriceMinor, currency: currency).format(),
+                style: GallaType.numberSm,
               ),
               onTap: () {
                 setState(() {

@@ -30,14 +30,7 @@ class InvoicesScreen extends ConsumerWidget {
         title: Text(s.invoices),
         actions: [
           IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: GallaColors.brand,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.add, color: Colors.white, size: 18),
-            ),
+            icon: const Icon(Icons.add_circle_outline_rounded),
             tooltip: 'Create Invoice',
             onPressed: () => context.push('/invoices/create'),
           ),
@@ -52,11 +45,15 @@ class InvoicesScreen extends ConsumerWidget {
           return Column(
             children: [
               // ── Filter Chips: All | Unpaid | Partial | Overdue | Paid ────
-              Container(
-                height: 44,
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
+              // Loose height (not a fixed-height ListView) so chips keep their
+              // natural pill shape, matching the Khata filter row.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: GallaSpacing.base,
+                  vertical: GallaSpacing.sm,
+                ),
+                child: Row(
                   children: [
                     GallaFilterChip(
                       label: 'All',
@@ -114,6 +111,7 @@ class InvoicesScreen extends ConsumerWidget {
                             child: _InvoiceCard(
                               invoice: inv,
                               currency: currency,
+                              s: s,
                               onTap: () => context.push('/invoices/${inv.id}'),
                             ),
                           );
@@ -132,27 +130,21 @@ class _InvoiceCard extends StatelessWidget {
   const _InvoiceCard({
     required this.invoice,
     required this.currency,
+    required this.s,
     required this.onTap,
   });
 
   final Invoice invoice;
   final String currency;
+  final S s;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final status = invoice.status;
-    final isPaid = status == InvoiceStatus.paid;
-    final isPartial = status == InvoiceStatus.partiallyPaid;
-
-    final statusColor = isPaid
-        ? GallaColors.moneyIn
-        : (isPartial ? GallaColors.amber : GallaColors.moneyOut);
-
     return Container(
       decoration: BoxDecoration(
         color: GallaColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(GallaRadius.card),
         border: Border.all(color: GallaColors.line),
       ),
       // ListTile paints ink on the nearest Material — without this the
@@ -193,23 +185,7 @@ class _InvoiceCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    status.name.toUpperCase(),
-                    style: GallaType.labelStrong.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
+                GallaInvoiceStatusBadge(status: invoice.status, s: s),
               ],
             ),
           ),

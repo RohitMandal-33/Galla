@@ -308,6 +308,7 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
                                 child: const Text('Review again'),
                               ),
                               FilledButton(
+                                style: GallaButtonStyles.dialog,
                                 onPressed: () => Navigator.pop(ctx, true),
                                 child: const Text('Post adjustment'),
                               ),

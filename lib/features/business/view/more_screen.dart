@@ -274,6 +274,7 @@ class MoreScreen extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: GallaButtonStyles.dialogDestructive,
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Sign out'),
           ),
@@ -302,6 +303,7 @@ class MoreScreen extends ConsumerWidget {
         ),
         actions: [
           FilledButton(
+            style: GallaButtonStyles.dialog,
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Close'),
           ),
